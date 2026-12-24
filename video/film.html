@@ -1,0 +1,52 @@
+<!doctype html><meta charset=utf-8><title>Slipkey launch film</title><link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"><style>body{margin:0;background:#222}#c{width:100vw;display:block}</style><canvas id=c></canvas>
+<script>
+/* 1920x1080 units. ?scale=2 is 4K. Every beat is in T. */
+const Q=new URLSearchParams(location.search),SC=+(Q.get('scale')||1),W=1920,H=1080,c=document.getElementById('c'),g=c.getContext('2d');c.width=W*SC;c.height=H*SC;
+const FPS=24,T={cap:[[.4,1.92,'AI can watch you type.'],[3.25,4.95,'It can guess your password.'],[6.3,8.0,'It can copy a voice.'],[9.74,11.02,'And it can run scripts on your computer.'],[12.7,14.75,'So give it the slip.'],[18.4,19.25,'Code check.'],[19.8,21.0,'Family safe word.'],[21.6,22.75,'Script check.']],
+ grid:16.2,mv1:16.3,mv2:17.25,port:17.92,shut:19.12,pan1:19.3,ask:19.85,say:20.4,pan2:21.05,hit:22.15,fold:22.85,slip:23.55,word:24.2,tag:24.6,free:25.4,end:27.8};
+window.TOTAL=T.end;
+window.EVENTS=[['wake',0],['look',1.15],['dilate',1.6],['dive1',1.9],['spin',2.9],['stop0',3.75],['stop1',4.05],['stop2',4.35],['stop3',4.65],['open',4.85],['through',5.45],['talk',6.6],['dive3',7.9],['dots',8.9],['window',9.1],['key0',10.15],['key1',10.42],['key2',10.69],['dive4',11.1],['crowd',12.0],['slip',13.95],['throw',14.1],['dive5',14.9],['mv1',T.mv1],['mv2',T.mv2],['port',T.port],['shut',T.shut],['pan1',T.pan1],['ask',T.ask],['say',T.say],['pan2',T.pan2],['hit',T.hit],['fold',T.fold],['pills',T.slip],['word',T.word],['end',T.end]].map(([name,t])=>({name,t}));
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),p=(t,a,b)=>cl((t-a)/(b-a)),io=x=>x*x*x*(x*(6*x-15)+10),out=x=>1-(1-x)**4,L=(a,b,k)=>a+(b-a)*k;
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mx=(a,b,k)=>{a=hx(a);b=hx(b);return'rgb('+a.map((v,i)=>Math.round(L(v,b[i],k)))+')'};
+const TR={},cache=new Map();
+window.ready=(async()=>{for(const s of['s1','s4','s6'])for(const d of['f','t']){const r=await fetch(`../render/v/${d}/track-${s}.json`);if(r.ok){TR[s]=await r.json();break}}
+ await Promise.all([400,500,600,700].map(w=>document.fonts.load(w+' 40px Inter')));await document.fonts.ready})();
+const load=u=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
+const DIR=Q.get('dir')||'f',STEP=+(Q.get('step')||1);
+async function fr(s,f,a,b){f=cl(f,a,b);f=a+Math.floor((f-a)/STEP)*STEP;const k=s+f;if(cache.has(k))return cache.get(k);const n=`${s}-${String(f).padStart(4,'0')}.png`,i=await load(`../render/v/f/${n}`)||await load(`../render/v/t/${n}`);if(!i)(window.MISSING||=[]).push(k);cache.set(k,i);if(cache.size>6)cache.delete(cache.keys().next().value);return i}
+const full=(i,a=1)=>{if(!i)return;g.globalAlpha=a;g.drawImage(i,0,0,W,H);g.globalAlpha=1};
+const rr=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,Math.min(r,w/2,h/2))};
+const font=(w,s,f='Inter')=>{g.font=`${w} ${s}px ${f}`;g.letterSpacing=(s>30?-.028*s:-.01*s)+'px'};
+// words fade up from blurred to sharp, one after another
+function words(str,x,y,size,w,col,t,a,b=1e9,o={}){font(w,size);g.textBaseline='alphabetic';g.textAlign='left';const ws=str.split(' '),sp=g.measureText(' ').width,wd=ws.map(q=>g.measureText(q).width),tot=wd.reduce((p,q)=>p+q,0)+sp*(ws.length-1);let cx=x-tot/2;const ex=io(p(t,b-.02,b+.38));
+ ws.forEach((q,i)=>{const e=out(p(t,a+i*(o.st||.075),a+i*(o.st||.075)+.62));if(e>0&&ex<1){g.save();const bl=(1-e)*14+ex*12;g.filter=bl>.15?`blur(${bl*SC}px)`:'none';g.globalAlpha=e*(1-ex);g.fillStyle=col;g.fillText(q,cx,y+(1-e)*22-ex*16);g.restore()}cx+=wd[i]+sp})}
+// ---- the phone's own screen, continued as live drawing
+const LAY=[7,3,9,1,5,0,8,2,6,4],KS=2.34,key=i=>{const r=i==9?3:Math.floor(i/3),q=i==9?1:i%3;return[960+(q-1)*350*KS,540+(r-1)*320*KS+1.1*KS]};
+const INK='#111111',BLUE='#0075de',RED='#d93a20',GREEN='#0f7b3f',GOLD='#ffb110',MUT='#6b6b6b';
+function txt(s,x,y,size,w,col,al='center',f){font(w,size,f);g.textAlign=al;g.textBaseline='alphabetic';g.fillStyle=col;g.fillText(s,x,y)}
+// the two pills of the logo, in its own 100-unit box. k: 0 lined up, 1 slipped apart
+function pill(x,y,hx_,ho,col,hole){g.fillStyle=col;g.beginPath();g.roundRect(x,y,72,40,20);if(ho>0){g.moveTo(hx_+11.5*ho,y+20);g.arc(hx_,y+20,11.5*ho,0,Math.PI*2,true)}g.fill('evenodd')}
+// the phone's keys, full screen: they shrink into view while they trade places, then trade again
+const L1=[3,8,6,7,2,9,0,4,1,5],L2=[9,2,7,4,5,1,6,0,3,8],KY=i=>{const r=i==9?3:Math.floor(i/3),q=i==9?1:i%3;return[960+(q-1)*300,158+r*214]},KR=88;
+function keys(t){const bl=io(p(t,16.4,17.6)),gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#070b13');gr.addColorStop(1,mx('#0a1030','#0f2a86',bl));g.fillStyle=gr;g.fillRect(0,0,W,H);
+ for(let d=0;d<10;d++){const a=LAY.indexOf(d),b=L1.indexOf(d),c2=L2.indexOf(d),e=io(p(t,T.mv1+a*.012,T.mv1+.8+a*.012)),e2=io(p(t,T.mv2+b*.014,T.mv2+.55+b*.014)),A=key(a),B=KY(b),C2=KY(c2),arc=(P,Q,k,w)=>{const s=Math.sin(k*Math.PI)*w;return[L(P[0],Q[0],k)-(Q[1]-P[1])*s,L(P[1],Q[1],k)+(Q[0]-P[0])*s]};
+  const q=e2>0?arc(B,C2,e2,.42):arc(A,B,e,.2),R=L(125*KS,KR,e),mv=Math.sin(Math.PI*(e2>0?e2:e));g.beginPath();g.arc(q[0],q[1],R,0,7);g.fillStyle=`rgba(150,178,255,${.17+.1*mv*(e2>0?1:.3)})`;g.fill();txt(d,q[0],q[1]+.328*R,.918*R,400,'#fff')}
+ words('Moving keys.',960,1000,66,600,'#ffffff',t,16.95,17.8)}
+// the red pill turns into the logo: it goes blue, and a second one slips out from behind it
+function late(t){const f=p(t,T.fold,T.fold+.7),fo=io(f);g.fillStyle='#f6f5f4';g.fillRect(0,0,W,H);
+ if(t<T.fold+.7){const q=TR.s6[Math.min(Math.round(T.fold*FPS),565)],U=4.6,tw=72*U,th=40*U,cx=q[0]*W,cy=q[1]*H,w0=q[2]*W,h0=q[3]*H;
+  for(const k of[1,0]){const ty=540-50*U+(k?74:26)*U,w=L(w0,tw,fo),h=L(h0,th,fo),x=L(cx,960,fo),y=L(cy,ty,fo);g.fillStyle=mx('#d2442b',BLUE,io(p(f,.1,.7)));rr(x-w/2,y-h/2,w,h,h/2);g.fill();const tk=1-p(t,T.fold,T.fold+.2);if(!k&&tk>0){g.globalAlpha=tk;g.letterSpacing='0px';g.font=`700 ${h0*.319}px Arial`;g.letterSpacing='0px';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#e9e4e0';g.fillText("Don't run this",x,y+.03*h0);g.globalAlpha=1}}}
+ else{const s=io(p(t,T.slip,T.slip+.8)),mv=io(p(t,T.slip+.05,T.slip+.95)),U=L(4.6,3.1,mv),cy=L(540,372,mv),ink=io(p(t,T.slip+.35,T.slip+1)),col=mx(BLUE,INK,ink);g.save();g.translate(960-50*U,cy-50*U);g.scale(U,U);const ho=out(p(t,T.slip-.02,T.slip+.5));
+  pill(14+14*s,6,L(50,48,s),ho,col);pill(14-14*s,54,L(50,52,s),ho,col);g.restore()}
+ words('Slipkey',960,712,168,700,INK,t,T.word);words('Give AI the slip.',960,834,54,500,INK,t,T.tag);words('Free. Nothing you type leaves your device.',960,960,32,500,MUT,t,T.free,1e9,{st:.05})}
+window.renderAt=async t=>{g.setTransform(SC,0,0,SC,0,0);g.filter='none';g.globalAlpha=1;g.imageSmoothingQuality='high';g.fillStyle='#d4d3cf';g.fillRect(0,0,W,H);const f=Math.round(t*FPS);
+ const port=async(img,rot,x,y,a,b,r,dark,col)=>{let s=Math.min(1,Math.max(b/540,a/960)),k=io(s);for(let i=0;i<6;i++){s=Math.min(1,Math.max((Math.abs(L(x,960,k)-x)+a)/960,(Math.abs(L(y,540,k)-y)+b)/540));k=io(s)}const shp=()=>{g.beginPath();if(r)g.ellipse(x,y,a,b,0,0,7);else{const u=new Path2D,m=new DOMMatrix().translate(x,y).rotate(rot*180/Math.PI).translate(-x,-y);const v=new Path2D;v.roundRect(x-a,y-b,2*a,2*b,b);u.addPath(v,m);return u}};g.save();{const u=shp();u?g.clip(u):g.clip()}const cx=L(x,960,k),cy=L(y,540,k);if(img)g.drawImage(img,cx-960*s,cy-540*s,W*s,H*s);g.fillStyle=col;g.globalAlpha=dark;g.fillRect(0,0,W,H);g.globalAlpha=1;g.lineWidth=Math.max(8,a*.06);g.strokeStyle=r?'rgba(8,8,8,.55)':'rgba(190,120,0,.5)';g.filter=`blur(${a*.03*SC}px)`;{const u=shp();if(a<1400)u?g.stroke(u):g.stroke()}g.restore()};
+ if(t<3){full(await fr('s1',f,0,72));if(f>=60&&TR.s1){const q=TR.s1[Math.min(f,72)];await port(await fr('s23',f,60,219),0,q[0]*W,q[1]*H,q[2]*W*.985,q[3]*W*.985,1,1-io(p(t,2.5,2.8)),'#11110e')}}
+ else if(t<9.05){full(await fr('s23',f,60,219));if(f>=215)full(await fr('s4',f,212,289),p(f,214,216))}
+ else if(t<12){full(await fr('s4',f,212,289));if(f>=272&&TR.s4){const q=TR.s4[Math.min(f,287)],a=Math.hypot((q[3][0]-q[2][0])*W,(q[3][1]-q[2][1])*H)/2,b=Math.hypot((q[5][0]-q[4][0])*W,(q[5][1]-q[4][1])*H)/2;await port(await fr('s5',f,272,395),Math.atan2((q[3][1]-q[2][1])*H,(q[3][0]-q[2][0])*W),q[0]*W,q[1]*H,a*.93,b*.88,0,1-io(p(t,11.33,11.62)),'#e09e2a')}}
+ else if(t<T.grid)full(await fr('s5',f,272,395));
+ if(t>=T.grid&&t<T.port+.75){keys(t);if(t<T.grid+.17)full(await fr('s5',f,272,395),1-p(t,T.grid,T.grid+.17));if(t>=T.port){const k=io(p(t,T.port,T.port+.6)),[x,y]=KY(4),r=KR*Math.pow(13.5,k);await port(await fr('s6',f,428,565),0,x,y,r,r,1,1-io(p(t,T.port,T.port+.22)),'#1f3170')}}
+ else if(t>=T.port+.75){if(t<T.fold)full(await fr('s6',f,428,565));else{const e=io(p(t,T.fold+.2,T.fold+.65));if(e<1){full(await fr('s6',f,428,565));g.globalAlpha=e;g.fillStyle='#f6f5f4';g.fillRect(0,0,W,H);g.globalAlpha=1}const z=g.fillRect;if(e<1){g.fillRect=()=>{};late(t);delete g.fillRect}else late(t)}}
+ for(const[a,b,s]of T.cap)if(t>a-.1&&t<b+.5)words(s,960,1000,66,600,INK,t,a,b)};
+renderAt.ready=1;if(Q.has('t')&&!navigator.webdriver)ready.then(()=>renderAt(+Q.get('t')));if(Q.has('play'))ready.then(()=>{const s=performance.now();(async function l(){await renderAt((performance.now()-s)/1000%TOTAL);requestAnimationFrame(l)})()});
+</script>

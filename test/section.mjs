@@ -1,0 +1,4 @@
+// node test/section.mjs <port> <w> <h> <d|m> <css selector> <out dir> <url>: picture of one section, plus sideways scroll and errors
+import {launch,sleep} from './browser.mjs';import fs from 'fs';const [,,port,w,h,m,q,T,U]=process.argv,b=await launch(+port),p=await b.page(+w,+h,m==='m');await p.send('Page.navigate',{url:U});await sleep(3500);
+const r=JSON.parse(await p.ev(`(q=>JSON.stringify([q.getBoundingClientRect().top+scrollY,q.offsetHeight]))(document.querySelector('${q}'))`));const s=await p.send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true,clip:{x:0,y:r[0],width:+w,height:r[1],scale:1}});fs.writeFileSync(`${T}/sec-${w}.png`,Buffer.from(s.result.data,'base64'));
+console.log(w,'wide',await p.ev('document.documentElement.scrollWidth-innerWidth'),'pictures missing',await p.ev('JSON.stringify([...document.images].filter(i=>!i.naturalWidth).map(i=>i.getAttribute("src")+" "+i.complete))'),p.errs);b.close();process.exit()

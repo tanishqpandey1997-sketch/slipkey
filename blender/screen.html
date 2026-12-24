@@ -1,0 +1,24 @@
+<!doctype html><meta charset=utf-8><link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap">
+<style>*{box-sizing:border-box;margin:0}body{width:1200px;height:2564px;background:radial-gradient(120% 60% at 50% 104%,#12309a 0,#071352 38%,#02051c 74%,#010208 100%);color:#fff;font-family:Inter;position:relative;overflow:hidden}
+.b{position:absolute;top:62px;left:104px;right:96px;display:flex;justify-content:space-between;align-items:center;font:600 46px Inter}.b svg{height:36px}
+.hole{position:absolute;top:56px;left:568px;width:64px;height:64px;border-radius:50%;background:#000}
+.lock{position:absolute;top:330px;left:0;right:0;text-align:center}.lock svg{height:88px}
+.t{position:absolute;top:470px;width:100%;text-align:center;font:500 62px Inter;letter-spacing:-.02em}
+.d{position:absolute;top:610px;width:100%;display:flex;gap:56px;justify-content:center}.d i{width:36px;height:36px;border-radius:50%;border:4px solid #fff}.d i.on{background:#fff}
+.k{position:absolute;width:250px;height:250px;border-radius:50%;background:rgba(150,178,255,.17);display:flex;align-items:center;justify-content:center;font:400 112px Inter;letter-spacing:-.03em}
+.r{position:absolute;width:290px;height:290px;border-radius:50%;border:14px solid #ffb110;box-shadow:0 0 60px rgba(255,177,16,.75),inset 0 0 40px rgba(255,177,16,.35)}
+.f{position:absolute;bottom:150px;left:150px;right:150px;display:flex;justify-content:space-between;font:500 46px Inter;opacity:.9}.h{position:absolute;bottom:36px;left:400px;width:400px;height:14px;border-radius:9px;background:#fff}</style>
+<div class=b><span>9:41</span><svg viewBox="0 0 78 36" fill="#fff"><rect y=22 width=8 height=14 rx=2 /><rect x=12 y=14 width=8 height=22 rx=2 /><rect x=24 y=6 width=8 height=30 rx=2 /><rect x=42 y=8 width=32 height=26 rx=7 fill=none stroke=#fff stroke-width=3 /><rect x=46 y=12 width=20 height=18 rx=3 /></svg></div><div class=hole></div>
+<div class=lock><svg viewBox="0 0 40 48" fill="none" stroke="#fff" stroke-width="4"><rect x=4 y=20 width=32 height=25 rx=7 fill="#fff"/><path d="M11 20v-6a9 9 0 0 1 18 0v6"/></svg></div>
+<div class=t>Enter passcode</div><div class=d></div><div id=p></div><div class=f><span>Emergency</span><span>Cancel</span></div><div class=h></div>
+<script>
+const L=[[1,2,3,4,5,6,7,8,9,0],[7,3,9,1,5,0,8,2,6,4],[4,0,6,8,2,7,3,9,1,5]];
+const pos=c=>c==9?[475,1930]:[125+(c%3)*350,800+Math.floor(c/3)*310+ (0)];
+pos.y=1;const P=document.querySelector('#p'),D=document.querySelector('.d');
+const xy=c=>{const r=c==9?3:Math.floor(c/3),q=c==9?1:c%3;return[125+q*350,830+r*320]};
+const ss=x=>{x=Math.max(0,Math.min(1,x));return x<.5?16*x**5:1-(-2*x+2)**5/2};
+// t in 0..3: rests on layout floor(t), glides to the next one in the second half
+window.set=(t,rings,n)=>{const a=Math.floor(t)%3,b=(a+1)%3,u=t-Math.floor(t);P.innerHTML='';
+ for(let d=0;d<10;d++){const i=L[a].indexOf(d),A=xy(i),B=xy(L[b].indexOf(d)),e=ss((u-.42-i*.012)/.44),dx=B[0]-A[0],dy=B[1]-A[1],bow=Math.sin(e*Math.PI)*.16;const k=document.createElement('div');k.className='k';k.textContent=d;k.style.left=A[0]+dx*e-dy*bow+'px';k.style.top=A[1]+dy*e+dx*bow+'px';P.append(k)}
+ if(rings)for(const c of [0,4,5,7]){const r=document.createElement('div');r.className='r';const[x,y]=xy(c);r.style.left=x-20+'px';r.style.top=y-20+'px';P.append(r)}
+ D.innerHTML=[0,1,2,3].map(i=>'<i class="'+(i<n?'on':'')+'"></i>').join('');return L[a]};set(0,0,0)</script>
